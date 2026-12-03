@@ -57,7 +57,8 @@ execution. Claude Code only talks to the model. It never runs tools itself.
 ## Installation
 
 ```sh
-pi install https://github.com/earendil-works/pi-claude-code
+pi install https://github.com/ioanlucut/pi-claude-code    # this fork
+pi install https://github.com/earendil-works/pi-claude-code    # upstream
 ```
 
 Then pick a model from the **Claude Code Subscription (Experimental)** provider
