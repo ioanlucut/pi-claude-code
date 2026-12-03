@@ -1,18 +1,7 @@
 # pi-claude-code
 
-This Pi extension lets you use your Claude Pro or Max subscription in Pi by
-routing all Claude model requests through the official Claude Code CLI.
-
-Pi still handles conversation history, approvals, compaction, and tool
-execution. Claude Code only talks to the model. It never runs tools itself.
-
 > [!NOTE]
-> **This is a fork.** The original is
-> [earendil-works/pi-claude-code](https://github.com/earendil-works/pi-claude-code)
-> by [Armin Ronacher](https://github.com/mitsuhiko) at
-> [Earendil Works](https://earendil.com/). This fork,
-> [ioanlucut/pi-claude-code](https://github.com/ioanlucut/pi-claude-code), keeps
-> fixes that upstream has not merged yet. Each one has a test:
+> **This is a fork** of the [pi-claude-code](https://github.com/earendil-works/pi-claude-code/tree/d5b5e04c314d3452d357174d16d10dda34daa2d2) extension. Branch `main` is upstream `d5b5e04` plus the fixes upstream has not merged yet, each with a test:
 >
 > | Problem upstream                                                                                                                 | Here                                                                                               | Upstream                                                                                                                           |
 > | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
@@ -21,9 +10,13 @@ execution. Claude Code only talks to the model. It never runs tools itself.
 > | One tool name over 50 characters, such as an MCP tool that `tool_search` loads, fails every later turn of the session.           | Tools with names that Claude Code rejects are left out; the other tools stay available.            | Not reported yet                                                                                                                   |
 > | A turn fails with `401 OAuth access token has been revoked` when another Claude Code process refreshed the shared token; the relay denies Claude Code's own recovery. | A 401 before any output replays the turn once on a fresh process, which reads the current token; a second 401 still fails. | Not reported yet |
 >
-> Install the fork with
-> `pi install https://github.com/ioanlucut/pi-claude-code`. See
-> [Fork](#fork) to take upstream changes.
+> `npm test` runs the fork's tests. Install: `pi install https://github.com/ioanlucut/pi-claude-code`. See [Fork](#fork) to take upstream changes. Everything below is upstream's README.
+
+This Pi extension lets you use your Claude Pro or Max subscription in Pi by
+routing all Claude model requests through the official Claude Code CLI.
+
+Pi still handles conversation history, approvals, compaction, and tool
+execution. Claude Code only talks to the model. It never runs tools itself.
 
 > [!WARNING]
 > **The future of this extension is uncertain.** Right now it works by running
@@ -170,18 +163,8 @@ npm test && npm run check
 When upstream merges a fix, drop its commit here. When upstream has all of
 them, go back to `pi install https://github.com/earendil-works/pi-claude-code`.
 
-The license stays the upstream [MIT License](LICENSE), copyright Armin
-Ronacher.
+The license stays the upstream [MIT License](LICENSE).
 
 ## Credits
 
-pi-claude-code is the work of [Armin Ronacher](https://github.com/mitsuhiko)
-and [Earendil Works](https://github.com/earendil-works). The design is theirs:
-Pi keeps the conversation and runs the tools, and Claude Code only talks to the
-model through a turn relay. This fork adds only the fixes above and their
-tests. The fixes follow reports and pull requests from
-[@adstastic](https://github.com/adstastic) (#6),
-[@injaneity](https://github.com/injaneity) (#3),
-[@jdbrew88](https://github.com/jdbrew88) (#10, #11),
-[@B0und](https://github.com/B0und) (#8) and
-[@series-phil](https://github.com/series-phil) (#4). Thank you all.
+This fork builds on the upstream [pi-claude-code](https://github.com/earendil-works/pi-claude-code/tree/d5b5e04c314d3452d357174d16d10dda34daa2d2) extension. Its design is the core: Pi keeps the conversation and runs the tools, and Claude Code only talks to the model through a turn relay. This fork adds only the fixes above and their tests; they follow upstream reports and pull requests #3, #4, #6, #8, #10, and #11.
