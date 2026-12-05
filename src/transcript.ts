@@ -228,6 +228,17 @@ function assistantContent(message: AssistantMessage): NativeContentBlock[] {
 export function prepareFrames(messages: Message[]): NativeFrame[] {
   const frames: NativeFrame[] = [];
   const toolCallIds = prepareToolCallIds(messages);
+  // Some providers reuse tool call ids across turns, and Claude Code keeps one
+  // tool_result per id, so a reused id gets a new one for its call and result.
+  const issuedIds = new Set<string>();
+  const latestIds = new Map<string, string>();
+  const issueToolUseId = (id: string) => {
+    let issued = toolCallIds.get(id) ?? id;
+    while (issuedIds.has(issued)) issued = createHash("sha256").update(issued).digest("hex");
+    issuedIds.add(issued);
+    latestIds.set(id, issued);
+    return issued;
+  };
   // tool_use ids of the last assistant frame that have no tool_result yet.
   let pendingToolUseIds: string[] = [];
 
@@ -269,13 +280,13 @@ export function prepareFrames(messages: Message[]): NativeFrame[] {
       closePendingToolUses();
       role = "assistant";
       const assistantBlocks = assistantContent(message).map((block) =>
-        block.type === "tool_use" ? { ...block, id: toolCallIds.get(block.id) ?? block.id } : block,
+        block.type === "tool_use" ? { ...block, id: issueToolUseId(block.id) } : block,
       );
       pendingToolUseIds = assistantBlocks.flatMap((block) => (block.type === "tool_use" ? [block.id] : []));
       blocks = assistantBlocks;
     } else {
       role = "user";
-      const toolUseId = toolCallIds.get(message.toolCallId) ?? message.toolCallId;
+      const toolUseId = latestIds.get(message.toolCallId) ?? toolCallIds.get(message.toolCallId) ?? message.toolCallId;
       pendingToolUseIds = pendingToolUseIds.filter((id) => id !== toolUseId);
       blocks = [
         {

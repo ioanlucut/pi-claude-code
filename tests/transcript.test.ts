@@ -426,3 +426,43 @@ test("answers tool calls that have no result, so a side question during a tool c
   const atTail = prepareFrames([{ role: "user", content: "run it", timestamp: 0 }, assistant, t2Result]);
   assert.deepEqual(atTail[2]?.message.content.at(-1), orphan);
 });
+
+test("gives a tool call id a provider reused a new id, so each tool_result keeps its own call", () => {
+  // Some providers number tool calls per turn (pi-bridge-1, pi-bridge-2, ...), so a long session repeats ids.
+  const turn = (timestamp: number, text: string): Message[] => [
+    { role: "user", content: text, timestamp },
+    {
+      role: "assistant",
+      api: "test",
+      provider: "other",
+      model: "gemini",
+      content: [{ type: "toolCall", id: "pi-bridge-1", name: "bash", arguments: { command: text } }],
+      usage,
+      stopReason: "toolUse",
+      timestamp,
+    },
+    {
+      role: "toolResult",
+      toolCallId: "pi-bridge-1",
+      toolName: "bash",
+      content: [{ type: "text", text: `${text} done` }],
+      isError: false,
+      timestamp,
+    },
+  ];
+  const frames = prepareFrames([...turn(0, "first"), ...turn(1, "second")]);
+
+  const uses = frames.flatMap((frame) => frame.message.content as Array<{ type: string; id?: string; tool_use_id?: string; content?: unknown }>);
+  const ids = uses.filter((block) => block.type === "tool_use").map((block) => block.id!);
+  assert.equal(ids[0], "pi-bridge-1");
+  assert.notEqual(ids[1], ids[0]);
+  assert.match(ids[1]!, /^[a-zA-Z0-9_-]{1,64}$/u);
+  const results = uses.filter((block) => block.type === "tool_result");
+  assert.deepEqual(
+    results.map((block) => [block.tool_use_id, block.content]),
+    [
+      [ids[0], "first done"],
+      [ids[1], "second done"],
+    ],
+  );
+});
