@@ -179,6 +179,18 @@ test("strips reminder blocks from text-array tool results and keeps Claude Code'
   ]);
 });
 
+test("keeps a tool result's own image scale note", () => {
+  const image = { type: "image", source: { type: "base64", media_type: "image/png", data: "shot" } };
+  const note = text("[Image: original 728x3156, displayed at 461x2000. Multiply coordinates by 1.58 to map to original image.]");
+  const result = { type: "tool_result", tool_use_id: "t1", content: [text("{}"), image, note] };
+  const canonical = [
+    { role: "user", content: [text("render")] },
+    { role: "assistant", content: [{ type: "tool_use", id: "t1", name: "preview", input: {} }] },
+    { role: "user", content: [result] },
+  ];
+  assert.deepEqual(rewrite(structuredClone(canonical), framesFor(canonical))[2]?.content, [result]);
+});
+
 test("keeps user-authored reminder-like text and ordinary output unchanged", () => {
   const canonical = [
     { role: "user", content: [text("<system-reminder>mine</system-reminder>"), text("inspect")] },
