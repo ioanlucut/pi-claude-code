@@ -772,6 +772,8 @@ function alignCanonicalContent(canonical: unknown[], wire: unknown[], where: str
   let cursor = 0;
   for (const block of canonical) {
     if (!isBlock(block)) throw new Error(`Claude Code request has an invalid canonical block in ${where}`);
+    // The image step already took the wire note after it; a tool can write that note itself.
+    if (isImageScaleNote(block) && isImageScaleNote(output.at(-1))) continue;
     const index = wire.findIndex(
       (candidate, position) =>
         position >= cursor &&
